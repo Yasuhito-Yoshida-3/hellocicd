@@ -1,0 +1,42 @@
+apiVersion: tekton.dev/v1
+kind: Task
+metadata:
+  name: apply-manifests
+spec:
+  params:
+  - name: path
+    type: string
+    default: k8s
+  - name: CLI_IMAGE
+    type: string
+    default: registry.example.local/openshift4/ose-cli:latest
+  workspaces:
+  - name: source
+  steps:
+  - name: apply
+    image: $(params.CLI_IMAGE)
+    script: |
+      set -eux
+      cd $(workspaces.source.path)
+      oc apply -f $(params.path)
+---
+apiVersion: tekton.dev/v1
+kind: Task
+metadata:
+  name: update-deployment
+spec:
+  params:
+  - name: deployment
+    type: string
+  - name: image
+    type: string
+  - name: CLI_IMAGE
+    type: string
+    default: registry.example.local/openshift4/ose-cli:latest
+  steps:
+  - name: update
+    image: $(params.CLI_IMAGE)
+    script: |
+      set -eux
+      oc set image deployment/$(params.deployment) hello=$(params.image)
+      oc rollout status deployment/$(params.deployment) --timeout=180s

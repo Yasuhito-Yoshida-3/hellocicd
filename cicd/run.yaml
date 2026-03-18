@@ -1,0 +1,26 @@
+apiVersion: tekton.dev/v1
+kind: PipelineRun
+metadata:
+  generateName: hello-build-deploy-run-
+spec:
+  pipelineRef:
+    name: hello-build-deploy
+  serviceAccountName: pipeline
+  params:
+  - name: deployment-name
+    value: hello
+  - name: git-url
+    value: http://git.example.local/devops/hello-pipeline-sample.git
+  - name: git-revision
+    value: main
+  - name: IMAGE
+    value: image-registry.openshift-image-registry.svc:5000/ci-demo/hello:latest
+  workspaces:
+  - name: shared-workspace
+    volumeClaimTemplate:
+      spec:
+        accessModes:
+        - ReadWriteOnce
+        resources:
+          requests:
+            storage: 1Gi

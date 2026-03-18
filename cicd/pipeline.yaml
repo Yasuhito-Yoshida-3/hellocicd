@@ -1,0 +1,91 @@
+apiVersion: tekton.dev/v1
+kind: Pipeline
+metadata:
+  name: hello-build-deploy
+spec:
+  workspaces:
+  - name: shared-workspace
+
+  params:
+  - name: deployment-name
+    type: string
+    default: hello
+  - name: git-url
+    type: string
+  - name: git-revision
+    type: string
+    default: main
+  - name: IMAGE
+    type: string
+
+  tasks:
+  - name: fetch-repository
+    taskRef:
+      resolver: cluster
+      params:
+      - name: kind
+        value: task
+      - name: name
+        value: git-clone
+      - name: namespace
+        value: openshift-pipelines
+    workspaces:
+    - name: output
+      workspace: shared-workspace
+    params:
+    - name: URL
+      value: $(params.git-url)
+    - name: REVISION
+      value: $(params.git-revision)
+    - name: DELETE_EXISTING
+      value: "true"
+    - name: SUBDIRECTORY
+      value: ""
+
+  - name: build-image
+    runAfter:
+    - fetch-repository
+    taskRef:
+      resolver: cluster
+      params:
+      - name: kind
+        value: task
+      - name: name
+        value: buildah
+      - name: namespace
+        value: openshift-pipelines
+    workspaces:
+    - name: source
+      workspace: shared-workspace
+    params:
+    - name: IMAGE
+      value: $(params.IMAGE)
+    - name: DOCKERFILE
+      value: ./Containerfile
+    - name: CONTEXT
+      value: .
+    - name: TLSVERIFY
+      value: "false"
+
+  - name: apply-manifests
+    runAfter:
+    - build-image
+    taskRef:
+      name: apply-manifests
+    workspaces:
+    - name: source
+      workspace: shared-workspace
+    params:
+    - name: path
+      value: k8s
+
+  - name: update-deployment
+    runAfter:
+    - apply-manifests
+    taskRef:
+      name: update-deployment
+    params:
+    - name: deployment
+      value: $(params.deployment-name)
+    - name: image
+      value: $(params.IMAGE)
