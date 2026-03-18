@@ -39,8 +39,6 @@ spec:
       value: $(params.git-revision)
     - name: DELETE_EXISTING
       value: "true"
-    - name: SUBDIRECTORY
-      value: ""
 
   - name: build-image
     runAfter:
@@ -65,7 +63,7 @@ spec:
     - name: CONTEXT
       value: .
     - name: TLSVERIFY
-      value: "false"
+      value: "true"
 
   - name: apply-manifests
     runAfter:

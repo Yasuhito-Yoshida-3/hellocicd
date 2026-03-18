@@ -1,3 +1,2 @@
-FROM registry.example.local/ubi9/nginx-122:latest
-
+FROM registry.access.redhat.com/ubi9/nginx-122:latest
 COPY index.html /opt/app-root/src/
