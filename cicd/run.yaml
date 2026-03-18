@@ -14,7 +14,7 @@ spec:
   - name: git-revision
     value: main
   - name: IMAGE
-    value: image-registry.openshift-image-registry.svc:5000/ci-demo/hello:latest
+    value: image-registry.openshift-image-registry.svc:5000/asd-yoshida/hello:latest
   workspaces:
   - name: shared-workspace
     volumeClaimTemplate:
